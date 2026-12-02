@@ -44,7 +44,7 @@ export default {async fetch(request,env) {
     if(path==='/api/state') return json(await workspaceState(db,auth,now));
     requireOwner(auth);
     const body=await readJSON(request);
-    if(path==='/api/bookings') { const result=await reserve(db,auth,bookingInput(body,now),now);return json(result,result.replayed?200:201); }
+    if(path==='/api/bookings') { const result=await reserve(db,auth,bookingInput(body,now,false),now);return json(result,result.replayed?200:201); }
     if(cancel) { if(!uuid(cancel)) throw new HttpError(404,'Reservation not found.');return json({booking:await cancelBooking(db,auth,cancel,versionInput(body),now)}); }
     if(path==='/api/invites') {fields(body,[]);return json(await issueInvite(db,auth,now),201);}
     if(revoke) {if(!uuid(revoke)) throw new HttpError(404,'Guest link not found.');fields(body,[]);return json(await revokeInvite(db,auth,revoke));}

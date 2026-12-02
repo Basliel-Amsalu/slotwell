@@ -1,5 +1,5 @@
 import {hash} from './auth.js';
-import {HttpError} from './validation.js';
+import {HttpError,bookingInput} from './validation.js';
 export const bookingJSON = row => ({id:row.id,resourceId:row.resource_id,title:row.title,start:row.start_minute,end:row.end_minute,status:row.status,version:row.version,createdAt:row.created_at});
 export async function reserve(db,auth,input,now) {
   const payloadHash=await hash(JSON.stringify([input.resourceId,input.title,input.start,input.end]));
@@ -9,6 +9,9 @@ export async function reserve(db,auth,input,now) {
     if(existing.request_hash!==payloadHash) throw new HttpError(409,'That request key was used for different booking details. Start a new reservation.');
     return {booking:bookingJSON(existing),replayed:true};
   }
+  // Acknowledge an identical committed request even if its start time has passed.
+  // Only a genuinely new reservation must satisfy the current future window.
+  bookingInput(input,now);
   const room=await db.prepare('SELECT id FROM resources WHERE id=? AND workspace_id=?').bind(input.resourceId,auth.id).first();
   if(!room) throw new HttpError(404,'Room not found in this workspace.');
   const id=crypto.randomUUID(), prepare=(sql,...params)=>db.prepare(sql).bind(...params);

@@ -160,3 +160,12 @@ test('workspace capacity denies a new demo without orphaned rooms or sessions',a
   assert.equal((await client(db)()).response.status,503);
   assert.equal(await count(db,'workspaces'),100);assert.equal(await count(db,'resources'),0);assert.equal(await count(db,'sessions'),0);
 });
+test('an identical committed request is acknowledged even after its start time',async t=>{
+  const db=createDatabase();t.after(()=>db.close());let now=NOW;
+  const owner=client(db,()=>now), state=(await owner()).data, input=booking(state);
+  const first=(await owner('/api/bookings','POST',input)).data.booking;
+  now=start*60000+60000;
+  const replay=await owner('/api/bookings','POST',input);
+  assert.equal(replay.response.status,200);assert.equal(replay.data.booking.id,first.id);
+  assert.equal((await owner('/api/bookings','POST',{...input,requestKey:crypto.randomUUID()})).response.status,400);
+});

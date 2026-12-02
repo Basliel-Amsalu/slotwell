@@ -23,7 +23,7 @@ export function fields(body, allowed) {
   if (Object.keys(body).some(key => !allowed.includes(key))) throw new HttpError(400, 'Unexpected request field.');
 }
 export const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value);
-export function bookingInput(body, now) {
+export function bookingInput(body, now, enforceWindow=true) {
   fields(body, ['resourceId','title','start','end','requestKey']);
   if (!uuid(body.resourceId) || !uuid(body.requestKey)) throw new HttpError(400, 'Valid room and request identifiers are required.');
   const title = body.title;
@@ -32,7 +32,7 @@ export function bookingInput(body, now) {
   if (![start,end].every(Number.isSafeInteger) || start % 30 || end % 30 || end <= start || end - start > 180) throw new HttpError(400, 'Reserve 30-minute slots, up to three hours at a time.');
   const today = Math.floor((now / 60000 + 180) / 1440), day = Math.floor((start + 180) / 1440);
   const localStart = (start + 180) % 1440, localEnd = (end + 180) % 1440;
-  if (start < Math.ceil(now / 1800000) * 30 || day < today || day > today + 6 || Math.floor((end + 179) / 1440) !== day || localStart < 480 || localEnd > 1080 || localEnd < localStart) throw new HttpError(400, 'Choose a future slot within seven calendar days, 08:00–18:00 EAT.');
+  if (enforceWindow && (start < Math.ceil(now / 1800000) * 30 || day < today || day > today + 6 || Math.floor((end + 179) / 1440) !== day || localStart < 480 || localEnd > 1080 || localEnd < localStart)) throw new HttpError(400, 'Choose a future slot within seven calendar days, 08:00–18:00 EAT.');
   return {resourceId: body.resourceId, title: title.trim(), start, end, requestKey: body.requestKey};
 }
 export function versionInput(body) {
