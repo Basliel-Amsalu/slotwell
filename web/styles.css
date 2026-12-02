@@ -149,3 +149,5 @@ dialog .detail-time { font-size: 30px; color: var(--ink); font-weight: 650; lett
 @media(prefers-reduced-motion:no-preference) { .agenda-booking { animation: enter .2s ease-out; } @keyframes enter { from { opacity: .3; transform: translateY(3px); } to { opacity: 1; transform: none; } } }
 
 .dialog-error{padding:13px 15px;background:#fbe8ed;color:#9f273d;font-size:14px;border:1px solid #e6b7c4;border-radius:4px;margin-bottom:20px}
+
+.role{display:inline-flex;align-items:center;gap:9px;min-height:38px;border:1px solid transparent}.role:hover{background:#49404b}.role.guest:hover{background:#dcd0ef}.access-info{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid currentColor;border-radius:50%;font-size:11px;font-family:Georgia,serif;line-height:1}.access-heading{font-size:18px;font-weight:650;color:var(--ink)}.access-permissions{padding-left:20px;margin:18px 0 22px;font-size:14px;color:var(--muted)}.access-permissions li+li{margin-top:8px}.access-actions{display:grid;gap:10px;margin:20px 0}.access-actions>button{text-align:left}
