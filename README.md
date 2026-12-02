@@ -2,6 +2,8 @@
 
 **Good space. A shared plan.** A React/TypeScript room-booking SaaS prototype backed by Cloudflare Workers and D1, with atomic slot reservations and revocable read-only guest views.
 
+[Open the live workspace](https://slotwell.issue-atlas.workers.dev/)
+
 ## This milestone
 
 A browser gets an isolated seven-day demo workspace, three fictional rooms and two clearly labeled sample reservations. Owners can reserve a room, inspect/cancel reservations, retain their history, issue 24-hour guest links and revoke those links. Guests see the same confirmed schedule but cannot change it. A native agenda offers the same reservation details as the visual board. Phone screens use the agenda and booking form without horizontal page scrolling.
@@ -64,6 +66,12 @@ python scripts/smoke.py http://127.0.0.1:4184
 ```
 
 These are functional checks, not a throughput, security certification or real-customer usage claim. The GitHub workflow runs API tests, TypeScript validation, Vite build and a Worker packaging dry-run. It does not carry a cloud deployment secret.
+
+### Published verification
+
+The live Workers/D1 deployment passed the same synthetic HTTP checks, including one winner from two simultaneous overlapping reservations and denied reads after guest revocation. Browser checks verified hosted creation, reload persistence, cancellation, guest-link controls and owner preservation when a guest link is followed in an already-open tab. The fragment is removed before the join request. Test links were revoked and test reservations canceled.
+
+Linux CI [run 46840460020](https://github.com/Basliel-Amsalu/slotwell/actions/runs/46840460020) passed all 18 API tests, TypeScript validation, Vite production build and Worker packaging. Node 22 type declarations are pinned to keep clean-install peer resolution consistent across platforms. The smoke client identifies itself explicitly as `SlotwellVerification/1.0`; the hosting edge rejected Python's default client signature during initial verification.
 
 ## Free deployment
 
