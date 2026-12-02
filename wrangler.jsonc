@@ -4,5 +4,5 @@
   "main": "server/worker.js",
   "compatibility_date": "2026-12-02",
   "assets": {"directory": "./dist", "binding": "ASSETS", "run_worker_first": true},
-  "d1_databases": [{"binding": "DB", "database_name": "slotwell", "database_id": "TO_CONFIGURE", "migrations_dir": "migrations"}]
+  "d1_databases": [{"binding": "DB", "database_name": "slotwell", "database_id": "142d22ed-187c-465f-9564-da98e887c209", "migrations_dir": "migrations"}]
 }
