@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "slotwell",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-02",
+  "assets": {"directory": "./dist", "binding": "ASSETS", "run_worker_first": true},
+  "d1_databases": [{"binding": "DB", "database_name": "slotwell", "database_id": "TO_CONFIGURE", "migrations_dir": "migrations"}]
+}
