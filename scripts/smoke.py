@@ -17,7 +17,7 @@ class Client:
 
     def send(self, path, body=None):
         request = urllib.request.Request(base + path, data=None if body is None else json.dumps(body).encode(),
-                                         headers={} if body is None else {'Content-Type': 'application/json'},
+                                         headers={'User-Agent': 'SlotwellVerification/1.0', **({} if body is None else {'Content-Type': 'application/json'})},
                                          method='GET' if body is None else 'POST')
         try:
             response = self.opener.open(request, timeout=30)
