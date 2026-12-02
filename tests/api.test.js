@@ -132,3 +132,31 @@ test('write protection, streamed byte limits and unauthenticated access fail saf
   assert.equal((await owner('/api/new','POST',{})).response.status,409);
   assert.equal((await owner('/api/unknown')).response.status,404);
 });
+test('an activity write failure rolls back the reservation and every slot',async t=>{
+  const {db,owner,state}=await fixture(t);
+  await db.prepare("CREATE TRIGGER fail_test_activity BEFORE INSERT ON activity BEGIN SELECT RAISE(ABORT,'test activity failure'); END").run();
+  const before=await Promise.all(['bookings','booking_slots','activity'].map(x=>count(db,x)));
+  const result=await owner('/api/bookings','POST',booking(state));
+  assert.equal(result.response.status,500);assert.equal(result.data.error.includes('test activity'),false);
+  assert.deepEqual(await Promise.all(['bookings','booking_slots','activity'].map(x=>count(db,x))),before);
+});
+test('replaying a canceled request cannot resurrect its reservation',async t=>{
+  const {db,owner,state}=await fixture(t), input=booking(state);
+  const created=(await owner('/api/bookings','POST',input)).data.booking;
+  await owner(`/api/bookings/${created.id}/cancel`,'POST',{version:1});
+  const replay=await owner('/api/bookings','POST',input);assert.equal(replay.response.status,200);assert.equal(replay.data.booking.status,'canceled');
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM booking_slots WHERE booking_id=?').bind(created.id).first()).n,0);
+});
+test('the booking cap includes canceled history and blocks insertion without side effects',async t=>{
+  const {db,owner,state}=await fixture(t), workspace=(await db.prepare('SELECT id FROM workspaces').first()).id;
+  for(let i=0;i<198;i++)await db.prepare(`INSERT INTO bookings(id,workspace_id,resource_id,title,start_minute,end_minute,status,request_key,request_hash,created_at)
+    VALUES(?,?,?,?,?,?,'canceled',?,?,?)`).bind(crypto.randomUUID(),workspace,state.resources[0].id,'Canceled fixture',start,start+30,crypto.randomUUID(),'fixture',NOW).run();
+  const before=await count(db,'booking_slots');assert.equal((await owner('/api/bookings','POST',booking(state))).response.status,409);
+  assert.equal(await count(db,'bookings'),200);assert.equal(await count(db,'booking_slots'),before);
+});
+test('workspace capacity denies a new demo without orphaned rooms or sessions',async t=>{
+  const db=createDatabase();t.after(()=>db.close());
+  for(let i=0;i<100;i++)await db.prepare('INSERT INTO workspaces(id,expires_at,created_at) VALUES(?,?,?)').bind(crypto.randomUUID(),NOW+604800000,NOW).run();
+  assert.equal((await client(db)()).response.status,503);
+  assert.equal(await count(db,'workspaces'),100);assert.equal(await count(db,'resources'),0);assert.equal(await count(db,'sessions'),0);
+});
