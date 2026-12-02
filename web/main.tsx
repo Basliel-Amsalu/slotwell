@@ -40,7 +40,7 @@ function App(){
     const fragment=location.hash.startsWith('#join=')?location.hash.slice(6):null;
     if(fragment!==null)historyReplace();
     const next=fragment!==null?await request<Workspace>('/api/join',{token:fragment}):await request<Workspace>('/api/bootstrap');
-    accept(next);notice(next.role==='owner'?'Your private demo is ready. Two sample reservations are on tomorrow’s board.':'Guest view opened. This link permits viewing only; the owner controls changes.');
+    accept(next);notice(next.role==='owner'?'Your private demo is ready. Choose a day, then reserve a room.':'Guest view opened. This link permits viewing only; the owner controls changes.');
   }catch(e){fail(e);}finally{setLoading(false);}})();},[]);
   function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search);}
   const owner=data?.role==='owner',days=data?weekDays(data.serverNow):[];
