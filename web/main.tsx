@@ -33,6 +33,13 @@ function App(){
   const [modalError,setModalError]=useState('');
   const [guestLink,setGuestLink]=useState(''),[guestExpiry,setGuestExpiry]=useState(0),[copied,setCopied]=useState(false);
   const pending=useRef<{signature:string;key:string}|null>(null),initial=useRef(false);
+  useEffect(()=>{
+    // A same-document guest link still needs the guarded join bootstrap.
+    // Start a fresh document rather than racing cookie-changing join requests.
+    const onGuestHash=()=>{if(location.hash.startsWith('#join='))location.reload();};
+    window.addEventListener('hashchange',onGuestHash);
+    return()=>window.removeEventListener('hashchange',onGuestHash);
+  },[]);
   function accept(next:Workspace){setData(next);setDay(old=>weekDays(next.serverNow).includes(old)?old:dayKey(next.serverNow+86400000));setRoomId(old=>next.resources.some(r=>r.id===old)?old:next.resources[0].id);}
   function notice(text:string,failed=false){setMessage(text);setError(failed);}
   function fail(problem:unknown){const e=problem as ApiError;if(e.status===401){setData(null);setSelected(null);setSharing(false);setHistory(false);}notice(e.message||'Something went wrong. Refresh before retrying.',true);}
